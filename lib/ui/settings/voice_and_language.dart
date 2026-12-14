@@ -1,101 +1,79 @@
+import 'package:chat_gpt/controllers/settings_controller.dart';
 import 'package:chat_gpt/domain/apis/configuration_repository.dart';
 import 'package:chat_gpt/main.dart';
-import 'package:forui/forui.dart';
+import 'package:chat_gpt/utils/signal_consumer.dart';
 
-class VoiceAndLanguageView extends StatefulWidget {
+class VoiceAndLanguageView extends SignalConsumer {
   const VoiceAndLanguageView({super.key});
 
   @override
-  State<VoiceAndLanguageView> createState() => _VoiceAndLanguageViewState();
+  Widget build(BuildContext context) {
+    final settingsController = settingsControllerProvider(context);
+    final config = settingsController.config;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _GroupLabel('Voice Over'),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final voice in VoiceOvers.values)
+                  ChoiceChip(
+                    label: Text(_capitalize(voice.name)),
+                    selected: voice == config.voiceOver,
+                    showCheckmark: false,
+                    onSelected: (_) =>
+                        settingsController.onVoiceOverChanged(voice),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _GroupLabel('Language'),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final language in Languages.values)
+                  ChoiceChip(
+                    label: Text(_capitalize(language.name)),
+                    selected: language == config.language,
+                    showCheckmark: false,
+                    onSelected: (_) =>
+                        settingsController.onLanguageChanged(language),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _VoiceAndLanguageViewState extends State<VoiceAndLanguageView> {
-  late ConfigurationRepository configuration = watch();
-  void onVoiceOverChanged(VoiceOvers voiceOver) {
-    configuration.voiceOver(voiceOver);
-  }
+String _capitalize(String value) =>
+    value.isEmpty ? value : value[0].toUpperCase() + value.substring(1);
 
-  void onLanguageChanged(Languages language) {
-    configuration.language(language);
-  }
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel(this.text);
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return FCard(
-      child: Column(
-        children: [
-          FItem(
-            title: 'Voice Overs'.text().pad(),
-          ),
-          FItemGroup(
-            children: VoiceOvers.values.map(
-              (voice) {
-                return FItem(
-                  selected: voice == configuration().voiceOver,
-                  title: voice.name.text(),
-                  onPress: () => onVoiceOverChanged(voice),
-                  suffix: Icon(
-                    voice == configuration().voiceOver
-                        ? FIcons.checkCheck
-                        : FIcons.info,
-                  ),
-                );
-              },
-            ).toList(),
-          ),
-          FItem(
-            title: 'LANGUAGE'.text().pad(),
-          ),
-          FItemGroup(
-            children: Languages.values.map(
-              (language) {
-                return FItem(
-                  selected: language == configuration().language,
-                  title: language.name.text(),
-                  onPress: () => onLanguageChanged(language),
-                  suffix: Icon(
-                    language == configuration().language
-                        ? FIcons.checkCheck
-                        : FIcons.info,
-                  ),
-                );
-              },
-            ).toList(),
-          ),
-
-          // DropdownButtonFormField(
-          //   value: VoiceOvers.juniper,
-          //   items: VoiceOvers.values.map(
-          //     (e) {
-          //       return DropdownMenuItem(
-          //         value: e,
-          //         child: e.name.toUpperCase().text(),
-          //       );
-          //     },
-          //   ).toList(),
-          //   onChanged: (themeMode) {},
-          //   decoration: const InputDecoration(
-          //     labelText: 'VOICE',
-          //     prefixIcon: Icon(Icons.voice_chat),
-          //   ),
-          // ).pad(),
-          // DropdownButtonFormField(
-          //   value: Languages.english,
-          //   items: Languages.values.map(
-          //     (e) {
-          //       return DropdownMenuItem(
-          //         value: e,
-          //         child: e.name.toUpperCase().text(),
-          //       );
-          //     },
-          //   ).toList(),
-          //   onChanged: (themeMode) {},
-          //   decoration: const InputDecoration(
-          //     labelText: 'LANGUAGE',
-          //     prefixIcon: Icon(Icons.language),
-          //   ),
-          // ).pad(),
-        ],
+    return Text(
+      text,
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+        color: Theme.of(context).colorScheme.onSurface.withValues(
+          alpha: 0.6,
+        ),
+        fontWeight: FontWeight.w600,
       ),
     );
   }

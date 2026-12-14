@@ -1,12 +1,6 @@
 import 'package:chat_gpt/domain/apis/navigator.dart';
-import 'package:chat_gpt/utils/extensions.dart';
+import 'package:chat_gpt/main.dart';
 import 'package:flutter/material.dart';
-
-// class DetailsBloc extends Bloc {
-//   void goBack() {
-//     navigator.back();
-//   }
-// }
 
 class DetailsPage extends StatelessWidget {
   const DetailsPage({super.key});
@@ -15,15 +9,15 @@ class DetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: 'DETAILS'.text(),
+        title: Text('DETAILS'),
         leading: IconButton(
           icon: Icon(Icons.arrow_back),
-          onPressed: navigator.back,
+          onPressed: () => appRouterProvider(context).back(),
         ),
       ),
       body: Center(
         child: Placeholder(
-          child: 'To be implemented'.text(),
+          child: Text('To be implemented'),
         ),
       ),
     );

@@ -1,82 +1,64 @@
-import 'package:chat_gpt/domain/apis/configuration_repository.dart';
+import 'package:chat_gpt/controllers/settings_controller.dart';
 import 'package:chat_gpt/main.dart';
-import 'package:forui/forui.dart';
+import 'package:chat_gpt/utils/signal_consumer.dart';
 
 class AccountSection extends StatelessWidget {
   const AccountSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return FTileGroup(
+    return Column(
       children: [
-        FTile(
-          title: 'Account'.text().pad(),
+        ListTile(title: Padding(padding: EdgeInsets.all(8), child: Text('Account'))),
+        ListTile(
+          leading: const Icon(Icons.call_merge),
+          title: Padding(padding: EdgeInsets.all(8), child: Text('EMAIL')),
         ),
-        FTile(
-          prefix: Icon(FIcons.gitMerge),
-          title: 'EMAIL'.text().pad(),
+        ListTile(
+          leading: const Icon(Icons.emoji_events),
+          title: Padding(padding: EdgeInsets.all(8), child: Text('SUBSCRIPTIONS')),
         ),
-        FTile(
-          prefix: Icon(FIcons.medal),
-          title: 'SUBSCRIPTIONS'.text().pad(),
+        ListTile(
+          leading: const Icon(Icons.open_in_full),
+          title: Padding(padding: EdgeInsets.all(8), child: Text('DATA CONTROLS')),
         ),
-        FTile(
-          prefix: Icon(FIcons.expand),
-          title: 'DATA CONTROLS'.text().pad(),
-        ),
-        FTile(
-          prefix: Icon(FIcons.instagram),
-          title: 'CUSTOM INSTRUCTIONS'.text().pad(),
+        ListTile(
+          leading: const Icon(Icons.image),
+          title: Padding(padding: EdgeInsets.all(8), child: Text('CUSTOM INSTRUCTIONS')),
         ),
       ],
     );
   }
 }
 
-class AppSection extends StatefulWidget {
+class AppSection extends SignalConsumer {
   const AppSection({super.key});
 
   @override
-  State<AppSection> createState() => _AppSectionState();
-}
-
-class _AppSectionState extends State<AppSection> {
-  late ConfigurationRepository configurationRepository = watch();
-
-  bool get dark => configurationRepository().dark;
-
-  void onDarkToggled() {
-    configurationRepository.dark(!dark);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return FTileGroup(
-      children: [
-        FTile(
-          title: 'Colors Mode'.text().pad(),
-        ),
-        FTile(
-          title: Icon(dark ? FIcons.sun : FIcons.moon),
-          onPress: () => onDarkToggled(),
-        ),
-        // DropdownButtonFormField(
-        //   value: themeMode(),
-        //   items: [ThemeMode.dark, ThemeMode.light].map(
-        //     (themeMode) {
-        //       return DropdownMenuItem(
-        //         value: themeMode,
-        //         child: themeMode.name.toUpperCase().text(),
-        //       );
-        //     },
-        //   ).toList(),
-        //   onChanged: themeMode,
-        //   decoration: const InputDecoration(
-        //     labelText: 'COLOR SCHEME',
-        //     prefixIcon: Icon(Icons.color_lens),
-        //   ),
-        // ).pad(),
-      ],
+    final settingsController = settingsControllerProvider(context);
+    return Card(
+      child: Column(
+        children: [
+          ListTile(
+            leading: Icon(
+              settingsController.dark
+                  ? Icons.dark_mode_outlined
+                  : Icons.light_mode_outlined,
+            ),
+            title: const Text('Dark mode'),
+            trailing: Switch(
+              value: settingsController.dark,
+              onChanged: (_) => settingsController.onDarkToggled(),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('Version'),
+            trailing: Text(settingsController.config.version),
+          ),
+        ],
+      ),
     );
   }
 }

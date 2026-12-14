@@ -1,36 +1,26 @@
-import 'package:chat_gpt/domain/apis/configuration_repository.dart';
-import 'package:chat_gpt/domain/apis/navigator.dart';
+import 'package:chat_gpt/controllers/settings_controller.dart';
 import 'package:chat_gpt/main.dart';
-import 'package:chat_gpt/ui/settings/settings.dart';
+import 'package:chat_gpt/utils/signal_consumer.dart';
 
-class UserSettingsTile extends StatefulWidget {
+class UserSettingsTile extends SignalConsumer {
   const UserSettingsTile({super.key});
 
   @override
-  State<UserSettingsTile> createState() => _UserSettingsTileState();
-}
-
-class _UserSettingsTileState extends State<UserSettingsTile> {
-  late ConfigurationRepository configurationRepository = watch();
-
-  String get userName => configurationRepository().userName;
-
-  @override
   Widget build(BuildContext context) {
+    final settingsController = settingsControllerProvider(context);
     return ListTile(
-      onTap: () {
-        navigator.to(SettingsView());
-      },
+      onTap: settingsController.openSettings,
       leading: const CircleAvatar(
         child: Icon(
           Icons.supervised_user_circle,
         ),
       ),
-      title: userName.text(),
-      subtitle: 'tap to open settings'.text(),
+      title: Text(settingsController.userName),
+      subtitle: Text('tap to open settings'),
       trailing: CircleAvatar(
         child: const Icon(Icons.settings),
       ),
     );
   }
 }
+

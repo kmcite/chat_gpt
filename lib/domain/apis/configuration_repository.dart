@@ -1,4 +1,5 @@
-import 'package:chat_gpt/utils/repository.dart';
+import 'package:chat_gpt/utils/provider.dart';
+import 'package:chat_gpt/utils/reactive.dart';
 
 class Configuration {
   var dark = (true);
@@ -12,11 +13,12 @@ enum VoiceOvers { juniper, cove, sky, ember, breeze, elen }
 
 enum Languages { english, urdu, arabic, pashto }
 
-class ConfigurationRepository extends Repository<Configuration> {
-  @override
-  init() {
-    update(Configuration());
-  }
+class ConfigurationRepository {
+  final signal = Signal<Configuration>(Configuration());
+
+  Configuration get value => signal.value;
+  Configuration call() => value;
+  void update(Configuration config) => signal.value = config;
 
   void dark(bool dark) {
     update(value..dark = dark);
@@ -38,3 +40,7 @@ class ConfigurationRepository extends Repository<Configuration> {
     update(value..language = language);
   }
 }
+
+final configurationRepositoryProvider = provider(
+  (_) => ConfigurationRepository(),
+);
